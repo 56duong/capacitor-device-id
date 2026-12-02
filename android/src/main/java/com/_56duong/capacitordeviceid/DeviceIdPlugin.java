@@ -8,6 +8,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.hardware.display.DisplayManager;
 import android.hardware.usb.UsbManager;
 import android.net.Uri;
@@ -49,6 +50,7 @@ import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.widget.FrameLayout;
 
 import androidx.core.content.ContextCompat;
 
@@ -572,7 +574,7 @@ public class DeviceIdPlugin extends Plugin {
                     secondScreenPresentation = null;
                 }
 
-                secondScreenPresentation = new SecondScreenPresentation(activity, secondDisplay, getBridge(), path);
+                secondScreenPresentation = new com._56duong.capacitordeviceid.DeviceIdPlugin.SecondScreenPresentation(activity, secondDisplay, getBridge(), path);
                 secondScreenPresentation.show();
 
                 JSObject result = new JSObject();
@@ -602,7 +604,7 @@ public class DeviceIdPlugin extends Plugin {
                 Display[] displays = dm.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION);
                 if (displays.length > 0) {
                     // black page keeps the display owned by the app, so the OS doesn't mirror the main screen
-                    secondScreenPresentation = new IdlePresentation(activity, displays[0]);
+                    secondScreenPresentation = new com._56duong.capacitordeviceid.DeviceIdPlugin.IdlePresentation(activity, displays[0]);
                     secondScreenPresentation.show();
                 }
 
@@ -635,8 +637,8 @@ public class DeviceIdPlugin extends Plugin {
         // side, so new data fields don't require touching this plugin.
         JSObject data = call.getObject("data", new JSObject());
 
-        if (secondScreenPresentation instanceof SecondScreenPresentation) {
-            SecondScreenPresentation screen = (SecondScreenPresentation) secondScreenPresentation;
+        if (secondScreenPresentation instanceof com._56duong.capacitordeviceid.DeviceIdPlugin.SecondScreenPresentation) {
+            com._56duong.capacitordeviceid.DeviceIdPlugin.SecondScreenPresentation screen = (com._56duong.capacitordeviceid.DeviceIdPlugin.SecondScreenPresentation) secondScreenPresentation;
 
             getActivity().runOnUiThread(() ->
                     screen.updateData(data)
