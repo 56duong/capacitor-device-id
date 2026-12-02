@@ -598,13 +598,32 @@ public class DeviceIdPlugin extends Plugin {
                     secondScreenPresentation = null;
                 }
 
-                call.resolve();
+                DisplayManager dm = (DisplayManager) activity.getSystemService(Context.DISPLAY_SERVICE);
+                Display[] displays = dm.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION);
+                if (displays.length > 0) {
+                    // black page keeps the display owned by the app, so the OS doesn't mirror the main screen
+                    secondScreenPresentation = new IdlePresentation(activity, displays[0]);
+                    secondScreenPresentation.show();
+                }
 
+                call.resolve();
             } catch (Exception e) {
                 Log.e("SecondScreen", "Failed to hide second screen", e);
                 call.reject("Failed to hide second screen: " + e.getMessage(), e);
             }
         });
+    }
+
+    private static class IdlePresentation extends Presentation {
+        IdlePresentation(Context context, Display display) { super(context, display); }
+
+        @Override
+        protected void onCreate(Bundle savedInstanceState) {
+            super.onCreate(savedInstanceState);
+            FrameLayout layout = new FrameLayout(getContext());
+            layout.setBackgroundColor(Color.BLACK);
+            setContentView(layout);
+        }
     }
 
     @PluginMethod
