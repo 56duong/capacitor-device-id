@@ -437,6 +437,7 @@ public class DeviceIdPlugin extends Plugin {
 
     /**
      * Check if a TCP port is open on the given IP
+     *
      * @param ip
      * @param port
      * @param timeoutMs
@@ -456,6 +457,7 @@ public class DeviceIdPlugin extends Plugin {
     /**
      * Get subnet prefix from current WiFi connection
      * e.g. device IP 192.168.1.42 -> returns "192.168.1"
+     *
      * @param context
      * @return
      */
@@ -477,7 +479,7 @@ public class DeviceIdPlugin extends Plugin {
                     Locale.US,
                     "%d.%d.%d.%d",
                     (ipInt & 0xff),
-                    (ipInt >> 8)  & 0xff,
+                    (ipInt >> 8) & 0xff,
                     (ipInt >> 16) & 0xff,
                     (ipInt >> 24) & 0xff
             );
@@ -521,6 +523,14 @@ public class DeviceIdPlugin extends Plugin {
     public void showSecondScreen(PluginCall call) {
         Activity activity = getActivity();
 
+        // default keeps the current behaviour
+        final String path = call.getString("path", "/assets/secondary/secondary.html");
+        // only allow a path inside the app, never an arbitrary URL
+        if (!path.startsWith("/") || path.startsWith("//") || path.contains("..") || path.contains("://")) {
+            call.reject("Invalid second screen path: " + path);
+            return;
+        }
+
         activity.runOnUiThread(() -> {
             try {
                 DisplayManager displayManager = (DisplayManager) activity.getSystemService(Context.DISPLAY_SERVICE);
@@ -562,7 +572,7 @@ public class DeviceIdPlugin extends Plugin {
                     secondScreenPresentation = null;
                 }
 
-                secondScreenPresentation = new SecondScreenPresentation(activity, secondDisplay, getBridge());
+                secondScreenPresentation = new SecondScreenPresentation(activity, secondDisplay, getBridge(), path);
                 secondScreenPresentation.show();
 
                 JSObject result = new JSObject();
@@ -623,10 +633,12 @@ public class DeviceIdPlugin extends Plugin {
         private final Bridge bridge;
         private boolean ready = false;
         private JSObject pendingData;
+        private final String pagePath;
 
-        SecondScreenPresentation(Context context, Display display, Bridge bridge) {
+        SecondScreenPresentation(Context context, Display display, Bridge bridge, String pagePath) {
             super(context, display);
             this.bridge = bridge;
+            this.pagePath = pagePath;
         }
 
         @Override
@@ -659,15 +671,18 @@ public class DeviceIdPlugin extends Plugin {
                 public void onPageFinished(WebView view, String url) {
                     super.onPageFinished(view, url);
                     Log.d("SecondScreen", "Page finished: " + url);
+                    readyAttempts = 0;
                     waitForSecondScreenReady(view);
                 }
             });
 
-            // Same app URL as the main screen - the WebView loads the whole
-            // app and app.component.ts's router.navigate(['/second-screen'])
-            // is what actually switches it to the second-screen route.
-            String url = bridge.getAppUrl();
-            webView.loadUrl(url);
+            // Lightweight page (plain HTML/JS, no Angular / Firebase) served from the
+            // app's own web assets, so it keeps the same origin as the main screen
+            // (shared localStorage, https images work) but boots in a fraction of the time.
+            // File: src/assets/secondary/secondary.html
+            String base = bridge.getAppUrl();
+            if (base.endsWith("/")) base = base.substring(0, base.length() - 1);
+            webView.loadUrl(base + pagePath);
 
             setContentView(webView);
         }
@@ -675,7 +690,14 @@ public class DeviceIdPlugin extends Plugin {
         // Polls for window.secondScreenReady() every 100ms until it's defined,
         // since onPageFinished fires before Angular has bootstrapped and
         // registered the global. Once it succeeds, fades the WebView in.
+        private int readyAttempts = 0;
+
         private void waitForSecondScreenReady(WebView view) {
+            // Page never defined window.secondScreenReady (e.g. 404 / JS error) -> stop polling
+            if (webView == null || readyAttempts++ > 100) { // ~10 seconds
+                Log.e("SecondScreen", "secondScreenReady never became available");
+                return;
+            }
             view.evaluateJavascript(
                     "(function() {" +
                             "if (window.secondScreenReady) {" +
