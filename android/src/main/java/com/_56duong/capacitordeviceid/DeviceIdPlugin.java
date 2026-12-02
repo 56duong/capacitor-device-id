@@ -651,16 +651,6 @@ public class DeviceIdPlugin extends Plugin {
             settings.setJavaScriptEnabled(true);
             settings.setDomStorageEnabled(true);
 
-            // Exposes window.SecondScreenBridge.isSecondScreen() to JS. Registered
-            // BEFORE loadUrl(), so it's already present when Angular's bootstrap
-            // code runs - no timing/parsing race like a URL param would have.
-            webView.addJavascriptInterface(new Object() {
-                @JavascriptInterface
-                public boolean isSecondScreen() {
-                    return true;
-                }
-            }, "SecondScreenBridge");
-
             // Hidden until window.secondScreenReady() confirms the Angular
             // route has actually mounted - avoids a flash of the main POS UI
             // on the external display before it navigates away.
