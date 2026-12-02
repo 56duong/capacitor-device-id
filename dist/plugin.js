@@ -36,7 +36,7 @@ var capacitorDeviceId = (function (exports, core) {
         async scanNetworkPrinters() {
             throw new Error('scanNetworkPrinters is not supported on web');
         }
-        async showSecondScreen() {
+        async showSecondScreen(_options) {
             throw new Error('showSecondScreen is not supported on web');
         }
         async hideSecondScreen() {

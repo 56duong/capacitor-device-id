@@ -49,7 +49,7 @@ async function getDeviceInfo() {
 * [`listFiles(...)`](#listfiles)
 * [`readUsbFile(...)`](#readusbfile)
 * [`scanNetworkPrinters(...)`](#scannetworkprinters)
-* [`showSecondScreen()`](#showsecondscreen)
+* [`showSecondScreen(...)`](#showsecondscreen)
 * [`hideSecondScreen()`](#hidesecondscreen)
 * [`updateSecondScreen(...)`](#updatesecondscreen)
 * [Interfaces](#interfaces)
@@ -236,32 +236,33 @@ Scans all 254 IPs in parallel — typically completes in 2–5 seconds.
 --------------------
 
 
-### showSecondScreen()
+### showSecondScreen(...)
 
 ```typescript
-showSecondScreen() => Promise<ShowSecondScreenResult>
+showSecondScreen(options?: ShowSecondScreenOptions | undefined) => Promise<ShowSecondScreenResult>
 ```
 
 Shows Screen 2 on the secondary Android display.
 
-The native plugin finds the available secondary display and opens Screen 2 in a separate WebView.
-Screen 2 loads the same app bundle as Screen 1, so the app must be able to tell which screen it is running on.
+The native plugin finds the available secondary display and opens a separate WebView on it.
+The WebView loads `options.path` from the app's own web assets (same origin as Screen 1, so
+localStorage is shared). Use a lightweight static page, not the Angular app, to keep it cheap.
 
-Flow:
-  Screen 1 -&gt; Native Plugin -&gt; Secondary Android Display -&gt; Screen 2 WebView
-
-Screen 2 contract (names are fixed, the native plugin calls / injects them):
-  - `window.SecondScreenBridge.isSecondScreen()`
-      Injected by the native plugin into Screen 2's WebView ONLY, before the page loads.
-      It does not exist on Screen 1. Use it to detect which screen the app is running on,
-      e.g. to skip login, splash and other Screen 1 startup work on Screen 2.
+Screen 2 contract (names are fixed, the native plugin calls them):
   - `window.secondScreenReady()`
-      Implement it on Screen 2. Native polls until it exists, then calls it once
-      so the app can navigate to its second-screen route. Screen 2 stays hidden until then.
+      Implement it on the page. Native polls until it exists (about 10 seconds), then calls it once
+      and fades Screen 2 in.
   - `window.updateSecondScreen(data)`
-      Implement it on Screen 2. See `updateSecondScreen()`.
+      Implement it on the page. See `updateSecondScreen()`.
+  - `window.SecondScreenBridge.isSecondScreen()`
+      Injected by native into Screen 2 only. Useful if the page is a full app that must tell which
+      screen it is on.
 
-Rejects if the device has no secondary presentation display.
+Rejects if the device has no secondary presentation display, or if `path` is invalid.
+
+| Param         | Type                                                                        |
+| ------------- | --------------------------------------------------------------------------- |
+| **`options`** | <code><a href="#showsecondscreenoptions">ShowSecondScreenOptions</a></code> |
 
 **Returns:** <code>Promise&lt;<a href="#showsecondscreenresult">ShowSecondScreenResult</a>&gt;</code>
 
@@ -395,5 +396,12 @@ as a bridge.
 | Prop            | Type                |
 | --------------- | ------------------- |
 | **`displayId`** | <code>number</code> |
+
+
+#### ShowSecondScreenOptions
+
+| Prop       | Type                | Description                                                                                                                                                          | Default                                         |
+| ---------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| **`path`** | <code>string</code> | Page to load on Screen 2, relative to the app root (same origin as Screen 1). Must start with "/". Query strings are allowed, "//", ".." and full URLs are rejected. | <code>"/assets/secondary/secondary.html"</code> |
 
 </docgen-api>

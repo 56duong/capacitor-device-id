@@ -1,6 +1,6 @@
 import { WebPlugin } from '@capacitor/core';
 
-import type { DeviceIdPlugin, DeviceIdResult, ScanUsbResult, ShowSecondScreenResult } from './definitions';
+import type { DeviceIdPlugin, DeviceIdResult, ScanUsbResult, ShowSecondScreenOptions, ShowSecondScreenResult } from './definitions';
 
 export class DeviceIdWeb extends WebPlugin implements DeviceIdPlugin {
 
@@ -44,7 +44,7 @@ export class DeviceIdWeb extends WebPlugin implements DeviceIdPlugin {
     throw new Error('scanNetworkPrinters is not supported on web');
   }
 
-  async showSecondScreen(): Promise<ShowSecondScreenResult> {
+  async showSecondScreen(_options?: ShowSecondScreenOptions): Promise<ShowSecondScreenResult> {
     throw new Error('showSecondScreen is not supported on web');
   }
 

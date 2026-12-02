@@ -241,18 +241,25 @@
       },
       {
         "name": "showSecondScreen",
-        "signature": "() => Promise<ShowSecondScreenResult>",
-        "parameters": [],
+        "signature": "(options?: ShowSecondScreenOptions | undefined) => Promise<ShowSecondScreenResult>",
+        "parameters": [
+          {
+            "name": "options",
+            "docs": "",
+            "type": "ShowSecondScreenOptions | undefined"
+          }
+        ],
         "returns": "Promise<ShowSecondScreenResult>",
         "tags": [
           {
             "name": "example",
-            "text": "const { displayId } = await DeviceId.showSecondScreen();"
+            "text": "const { displayId } = await DeviceId.showSecondScreen();\r\nawait DeviceId.showSecondScreen({ path: '/assets/secondary/secondary-cafe.html?lang=vi' });"
           }
         ],
-        "docs": "Shows Screen 2 on the secondary Android display.\r\n\r\nThe native plugin finds the available secondary display and opens Screen 2 in a separate WebView.\r\nScreen 2 loads the same app bundle as Screen 1, so the app must be able to tell which screen it is running on.\r\n\r\nFlow:\r\n  Screen 1 -> Native Plugin -> Secondary Android Display -> Screen 2 WebView\r\n\r\nScreen 2 contract (names are fixed, the native plugin calls / injects them):\r\n  - `window.SecondScreenBridge.isSecondScreen()`\r\n      Injected by the native plugin into Screen 2's WebView ONLY, before the page loads.\r\n      It does not exist on Screen 1. Use it to detect which screen the app is running on,\r\n      e.g. to skip login, splash and other Screen 1 startup work on Screen 2.\r\n  - `window.secondScreenReady()`\r\n      Implement it on Screen 2. Native polls until it exists, then calls it once\r\n      so the app can navigate to its second-screen route. Screen 2 stays hidden until then.\r\n  - `window.updateSecondScreen(data)`\r\n      Implement it on Screen 2. See `updateSecondScreen()`.\r\n\r\nRejects if the device has no secondary presentation display.",
+        "docs": "Shows Screen 2 on the secondary Android display.\r\n\r\nThe native plugin finds the available secondary display and opens a separate WebView on it.\r\nThe WebView loads `options.path` from the app's own web assets (same origin as Screen 1, so\r\nlocalStorage is shared). Use a lightweight static page, not the Angular app, to keep it cheap.\r\n\r\nScreen 2 contract (names are fixed, the native plugin calls them):\r\n  - `window.secondScreenReady()`\r\n      Implement it on the page. Native polls until it exists (about 10 seconds), then calls it once\r\n      and fades Screen 2 in.\r\n  - `window.updateSecondScreen(data)`\r\n      Implement it on the page. See `updateSecondScreen()`.\r\n  - `window.SecondScreenBridge.isSecondScreen()`\r\n      Injected by native into Screen 2 only. Useful if the page is a full app that must tell which\r\n      screen it is on.\r\n\r\nRejects if the device has no secondary presentation display, or if `path` is invalid.",
         "complexTypes": [
-          "ShowSecondScreenResult"
+          "ShowSecondScreenResult",
+          "ShowSecondScreenOptions"
         ],
         "slug": "showsecondscreen"
       },
@@ -550,6 +557,27 @@
           "docs": "",
           "complexTypes": [],
           "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "ShowSecondScreenOptions",
+      "slug": "showsecondscreenoptions",
+      "docs": "",
+      "tags": [],
+      "methods": [],
+      "properties": [
+        {
+          "name": "path",
+          "tags": [
+            {
+              "text": "\"/assets/secondary/secondary.html\"",
+              "name": "default"
+            }
+          ],
+          "docs": "Page to load on Screen 2, relative to the app root (same origin as Screen 1).\r\nMust start with \"/\". Query strings are allowed, \"//\", \"..\" and full URLs are rejected.",
+          "complexTypes": [],
+          "type": "string | undefined"
         }
       ]
     }
