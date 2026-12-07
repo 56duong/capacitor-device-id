@@ -11,16 +11,18 @@ import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.hardware.display.DisplayManager;
 import android.hardware.usb.UsbManager;
+import android.net.ConnectivityManager;
+import android.net.LinkAddress;
+import android.net.LinkProperties;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
-import android.net.wifi.WifiInfo;
-import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
 import android.util.Base64;
-import android.util.DisplayMetrics;
 import android.util.Log;
 
 import com.getcapacitor.Bridge;
@@ -34,12 +36,14 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.net.Inet4Address;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.net.NetworkInterface;
 import java.net.Socket;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -47,7 +51,6 @@ import java.util.concurrent.TimeUnit;
 import android.app.Activity;
 import android.view.Display;
 import android.view.WindowManager;
-import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.widget.FrameLayout;
@@ -457,43 +460,54 @@ public class DeviceIdPlugin extends Plugin {
 
 
     /**
-     * Get subnet prefix from current WiFi connection
+     * Get subnet prefix from the active LAN connection (WiFi or Ethernet)
      * e.g. device IP 192.168.1.42 -> returns "192.168.1"
-     *
-     * @param context
-     * @return
      */
     private String getSubnet(Context context) {
+        // 1) Preferred: active network (WiFi, Ethernet, USB tethering)
         try {
-            WifiManager wifiManager = (WifiManager) context.getApplicationContext()
-                    .getSystemService(Context.WIFI_SERVICE);
-
-            if (wifiManager == null) return null;
-
-            WifiInfo wifiInfo = wifiManager.getConnectionInfo();
-            if (wifiInfo == null) return null;
-
-            int ipInt = wifiInfo.getIpAddress();
-            if (ipInt == 0) return null; // not connected
-
-            // Android stores WiFi IP as little-endian int — unpack manually
-            String ipAddress = String.format(
-                    Locale.US,
-                    "%d.%d.%d.%d",
-                    (ipInt & 0xff),
-                    (ipInt >> 8) & 0xff,
-                    (ipInt >> 16) & 0xff,
-                    (ipInt >> 24) & 0xff
-            );
-
-            String[] parts = ipAddress.split("\\.");
-            if (parts.length < 3) return null;
-
-            return parts[0] + "." + parts[1] + "." + parts[2];
-
-        } catch (Exception e) {
-            return null;
+            ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm != null) {
+                Network network = cm.getActiveNetwork();
+                if (network != null) {
+                    NetworkCapabilities caps = cm.getNetworkCapabilities(network);
+                    LinkProperties lp = cm.getLinkProperties(network);
+                    boolean isLan = caps != null && (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET));
+                    if (isLan && lp != null) {
+                        for (LinkAddress la : lp.getLinkAddresses()) {
+                            InetAddress addr = la.getAddress();
+                            if (addr instanceof Inet4Address && !addr.isLoopbackAddress()) {
+                                return toSubnet(addr);
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (Exception ignored) {
         }
+
+        // 2) Fallback: look through network interfaces (eth0, wlan0...), skipping cellular/VPN
+        try {
+            for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+                String name = ni.getName();
+                if (!ni.isUp() || ni.isLoopback()) continue;
+                if (name.startsWith("rmnet") || name.startsWith("ccmni") || name.startsWith("tun"))
+                    continue;
+                for (InetAddress addr : Collections.list(ni.getInetAddresses())) {
+                    if (addr instanceof Inet4Address && !addr.isLoopbackAddress()) {
+                        return toSubnet(addr);
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+
+        return null;
+    }
+
+    private String toSubnet(InetAddress addr) {
+        String ip = addr.getHostAddress();           // e.g. 192.168.1.57
+        return ip.substring(0, ip.lastIndexOf('.')); // -> 192.168.1
     }
 
 // MARK: Second Screen
