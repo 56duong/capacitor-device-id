@@ -191,6 +191,8 @@ public class DeviceIdPlugin extends Plugin {
 
 
 
+    // MARK: USB
+
     private BroadcastReceiver usbReceiver;
 
     @Override
@@ -381,6 +383,8 @@ public class DeviceIdPlugin extends Plugin {
     }
 
 
+
+    // MARK: Scan ip
 
     @PluginMethod
     public void scanNetworkPrinters(PluginCall call) {
