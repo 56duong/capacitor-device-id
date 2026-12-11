@@ -90,6 +90,14 @@ export interface DeviceIdPlugin {
         path: string;
     }): Promise<ReadUsbFileResult>;
     /**
+     * Get information about a connected USB device.
+     *
+     * @param options.path USB device path returned by scanUsb()
+     */
+    getUsbDeviceInfo(options: {
+        path: string;
+    }): Promise<UsbDeviceInfoResult>;
+    /**
      * Scan the local WiFi subnet for ESC/POS printers listening on port 9100.
      * Scans all 254 IPs in parallel — typically completes in 2–5 seconds.
      *
@@ -229,4 +237,28 @@ export interface ShowSecondScreenOptions {
 }
 export interface ShowSecondScreenResult {
     displayId: number;
+}
+export interface UsbDeviceInfoResult {
+    /** Current USB device path */
+    deviceName: string;
+    /** Android-assigned device ID */
+    deviceId: number;
+    /** USB Vendor ID */
+    vendorId: number;
+    /** USB Product ID */
+    productId: number;
+    /** USB device class */
+    deviceClass: number;
+    /** USB device subclass */
+    deviceSubclass: number;
+    /** USB device protocol */
+    deviceProtocol: number;
+    /** Whether the app has USB permission */
+    hasPermission: boolean;
+    /** USB product/model name; null if unavailable */
+    productName: string | null;
+    /** Manufacturer name; null if unavailable */
+    manufacturerName: string | null;
+    /** Device serial number; null if unavailable */
+    serialNumber: string | null;
 }

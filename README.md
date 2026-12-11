@@ -48,6 +48,7 @@ async function getDeviceInfo() {
 * [`addListener('usbDetached', ...)`](#addlistenerusbdetached-)
 * [`listFiles(...)`](#listfiles)
 * [`readUsbFile(...)`](#readusbfile)
+* [`getUsbDeviceInfo(...)`](#getusbdeviceinfo)
 * [`scanNetworkPrinters(...)`](#scannetworkprinters)
 * [`showSecondScreen(...)`](#showsecondscreen)
 * [`hideSecondScreen()`](#hidesecondscreen)
@@ -218,6 +219,23 @@ Read a file from USB storage
 --------------------
 
 
+### getUsbDeviceInfo(...)
+
+```typescript
+getUsbDeviceInfo(options: { path: string; }) => Promise<UsbDeviceInfoResult>
+```
+
+Get information about a connected USB device.
+
+| Param         | Type                           |
+| ------------- | ------------------------------ |
+| **`options`** | <code>{ path: string; }</code> |
+
+**Returns:** <code>Promise&lt;<a href="#usbdeviceinforesult">UsbDeviceInfoResult</a>&gt;</code>
+
+--------------------
+
+
 ### scanNetworkPrinters(...)
 
 ```typescript
@@ -364,6 +382,23 @@ as a bridge.
 | **`data`** | <code>string</code> |
 | **`name`** | <code>string</code> |
 | **`path`** | <code>string</code> |
+
+
+#### UsbDeviceInfoResult
+
+| Prop                   | Type                        | Description                                 |
+| ---------------------- | --------------------------- | ------------------------------------------- |
+| **`deviceName`**       | <code>string</code>         | Current USB device path                     |
+| **`deviceId`**         | <code>number</code>         | Android-assigned device ID                  |
+| **`vendorId`**         | <code>number</code>         | USB Vendor ID                               |
+| **`productId`**        | <code>number</code>         | USB Product ID                              |
+| **`deviceClass`**      | <code>number</code>         | USB device class                            |
+| **`deviceSubclass`**   | <code>number</code>         | USB device subclass                         |
+| **`deviceProtocol`**   | <code>number</code>         | USB device protocol                         |
+| **`hasPermission`**    | <code>boolean</code>        | Whether the app has USB permission          |
+| **`productName`**      | <code>string \| null</code> | USB product/model name; null if unavailable |
+| **`manufacturerName`** | <code>string \| null</code> | Manufacturer name; null if unavailable      |
+| **`serialNumber`**     | <code>string \| null</code> | Device serial number; null if unavailable   |
 
 
 #### ScanNetworkPrintersResult

@@ -10,6 +10,7 @@ import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.hardware.display.DisplayManager;
+import android.hardware.usb.UsbDevice;
 import android.hardware.usb.UsbManager;
 import android.net.ConnectivityManager;
 import android.net.LinkAddress;
@@ -379,6 +380,68 @@ public class DeviceIdPlugin extends Plugin {
 
         } catch (Exception ex) {
             call.reject("Failed to read file: " + ex.getMessage(), ex);
+        }
+    }
+
+
+
+    @PluginMethod
+    public void getUsbDeviceInfo(PluginCall call) {
+        String path = call.getString("path");
+
+        if (path == null || path.isEmpty()) {
+            call.reject("USB device path is required");
+            return;
+        }
+
+        try {
+            UsbManager usbManager = (UsbManager) getContext().getSystemService(Context.USB_SERVICE);
+
+            if (usbManager == null) {
+                call.reject("USB service unavailable");
+                return;
+            }
+
+            UsbDevice device = usbManager.getDeviceList().get(path);
+
+            if (device == null) {
+                call.reject("USB device not found: " + path);
+                return;
+            }
+
+            JSObject result = new JSObject();
+
+            result.put("deviceName", device.getDeviceName());
+            result.put("deviceId", device.getDeviceId());
+            result.put("vendorId", device.getVendorId());
+            result.put("productId", device.getProductId());
+            result.put("deviceClass", device.getDeviceClass());
+            result.put("deviceSubclass", device.getDeviceSubclass());
+            result.put("deviceProtocol", device.getDeviceProtocol());
+            result.put("hasPermission", usbManager.hasPermission(device));
+
+            try {
+                result.put("productName", device.getProductName());
+            } catch (Exception e) {
+                result.put("productName", (String) null);
+            }
+
+            try {
+                result.put("manufacturerName", device.getManufacturerName());
+            } catch (Exception e) {
+                result.put("manufacturerName", (String) null);
+            }
+
+            try {
+                result.put("serialNumber", device.getSerialNumber());
+            } catch (Exception e) {
+                result.put("serialNumber", (String) null);
+            }
+
+            call.resolve(result);
+
+        } catch (Exception e) {
+            call.reject("Failed to get USB device info: " + e.getMessage(), e);
         }
     }
 

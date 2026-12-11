@@ -208,6 +208,29 @@
         "slug": "readusbfile"
       },
       {
+        "name": "getUsbDeviceInfo",
+        "signature": "(options: { path: string; }) => Promise<UsbDeviceInfoResult>",
+        "parameters": [
+          {
+            "name": "options",
+            "docs": "",
+            "type": "{ path: string; }"
+          }
+        ],
+        "returns": "Promise<UsbDeviceInfoResult>",
+        "tags": [
+          {
+            "name": "param",
+            "text": "options.path USB device path returned by scanUsb()"
+          }
+        ],
+        "docs": "Get information about a connected USB device.",
+        "complexTypes": [
+          "UsbDeviceInfoResult"
+        ],
+        "slug": "getusbdeviceinfo"
+      },
+      {
         "name": "scanNetworkPrinters",
         "signature": "(options?: ScanNetworkPrintersOptions | undefined) => Promise<ScanNetworkPrintersResult>",
         "parameters": [
@@ -463,6 +486,92 @@
           "docs": "",
           "complexTypes": [],
           "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "UsbDeviceInfoResult",
+      "slug": "usbdeviceinforesult",
+      "docs": "",
+      "tags": [],
+      "methods": [],
+      "properties": [
+        {
+          "name": "deviceName",
+          "tags": [],
+          "docs": "Current USB device path",
+          "complexTypes": [],
+          "type": "string"
+        },
+        {
+          "name": "deviceId",
+          "tags": [],
+          "docs": "Android-assigned device ID",
+          "complexTypes": [],
+          "type": "number"
+        },
+        {
+          "name": "vendorId",
+          "tags": [],
+          "docs": "USB Vendor ID",
+          "complexTypes": [],
+          "type": "number"
+        },
+        {
+          "name": "productId",
+          "tags": [],
+          "docs": "USB Product ID",
+          "complexTypes": [],
+          "type": "number"
+        },
+        {
+          "name": "deviceClass",
+          "tags": [],
+          "docs": "USB device class",
+          "complexTypes": [],
+          "type": "number"
+        },
+        {
+          "name": "deviceSubclass",
+          "tags": [],
+          "docs": "USB device subclass",
+          "complexTypes": [],
+          "type": "number"
+        },
+        {
+          "name": "deviceProtocol",
+          "tags": [],
+          "docs": "USB device protocol",
+          "complexTypes": [],
+          "type": "number"
+        },
+        {
+          "name": "hasPermission",
+          "tags": [],
+          "docs": "Whether the app has USB permission",
+          "complexTypes": [],
+          "type": "boolean"
+        },
+        {
+          "name": "productName",
+          "tags": [],
+          "docs": "USB product/model name; null if unavailable",
+          "complexTypes": [],
+          "type": "string | null"
+        },
+        {
+          "name": "manufacturerName",
+          "tags": [],
+          "docs": "Manufacturer name; null if unavailable",
+          "complexTypes": [],
+          "type": "string | null"
+        },
+        {
+          "name": "serialNumber",
+          "tags": [],
+          "docs": "Device serial number; null if unavailable",
+          "complexTypes": [],
+          "type": "string | null"
         }
       ]
     },
