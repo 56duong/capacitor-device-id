@@ -1,6 +1,6 @@
 import { WebPlugin } from '@capacitor/core';
 
-import type { DeviceIdPlugin, DeviceIdResult, ScanUsbResult, ShowSecondScreenOptions, ShowSecondScreenResult } from './definitions';
+import type { DeviceIdPlugin, DeviceIdResult, ScanUsbResult, ShowSecondScreenOptions, ShowSecondScreenResult, UsbDeviceInfoResult } from './definitions';
 
 export class DeviceIdWeb extends WebPlugin implements DeviceIdPlugin {
 
@@ -38,6 +38,10 @@ export class DeviceIdWeb extends WebPlugin implements DeviceIdPlugin {
 
   async readUsbFile(): Promise<any> {
     throw new Error('readUsbFile is not supported on web');
+  }
+
+  async getUsbDeviceInfo(_options: {path: string;}): Promise<UsbDeviceInfoResult> {
+    throw new Error('getUsbDeviceInfo is not supported on web');
   }
 
   async scanNetworkPrinters(): Promise<any> {

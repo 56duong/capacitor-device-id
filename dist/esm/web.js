@@ -27,6 +27,9 @@ export class DeviceIdWeb extends WebPlugin {
     async readUsbFile() {
         throw new Error('readUsbFile is not supported on web');
     }
+    async getUsbDeviceInfo(_options) {
+        throw new Error('getUsbDeviceInfo is not supported on web');
+    }
     async scanNetworkPrinters() {
         throw new Error('scanNetworkPrinters is not supported on web');
     }
