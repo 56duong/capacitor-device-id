@@ -192,7 +192,7 @@ public class DeviceIdPlugin extends Plugin {
 
 
 
-    // MARK: USB test
+    // MARK: USB
 
     private BroadcastReceiver usbReceiver;
 
