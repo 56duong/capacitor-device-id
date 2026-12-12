@@ -1,0 +1,46 @@
+
+name: Sync main to lite
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: lite
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Merge main into lite
+        run: |
+          git fetch origin main lite
+          git checkout lite
+          git merge origin/main -X ours --no-edit
+
+      - name: Ensure lite USB storage permission
+        run: |
+          FILE="android/app/src/main/AndroidManifest.xml"
+
+          grep -q 'android.permission.MANAGE_EXTERNAL_STORAGE' "$FILE" || \
+          sed -i '/<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" \/>/a\  <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />' "$FILE"
+
+      - name: Push lite
+        run: |
+          git add android/app/src/main/AndroidManifest.xml
+          git commit -m "chore: preserve lite storage permission" || true
+          git push origin lite
