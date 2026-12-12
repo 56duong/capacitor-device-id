@@ -34,13 +34,13 @@ jobs:
 
       - name: Ensure lite USB storage permission
         run: |
-          FILE="android/app/src/main/AndroidManifest.xml"
+          FILE="android/src/main/AndroidManifest.xml"
 
           grep -q 'android.permission.MANAGE_EXTERNAL_STORAGE' "$FILE" || \
           sed -i '/<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" \/>/a\  <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />' "$FILE"
 
       - name: Push lite
         run: |
-          git add android/app/src/main/AndroidManifest.xml
+          git add android/src/main/AndroidManifest.xml
           git commit -m "chore: preserve lite storage permission" || true
           git push origin lite
