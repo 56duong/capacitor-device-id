@@ -1,0 +1,40 @@
+
+name: Create Lite Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  create-lite-release:
+    if: |
+      !endsWith(github.event.release.tag_name, '-lite') &&
+      github.event.release.target_commitish == 'main'
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Create Lite Release
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const release = context.payload.release;
+
+            const liteTag = `${release.tag_name}-lite`;
+            const liteName = `${release.name || release.tag_name}-lite`;
+
+            const result = await github.rest.repos.createRelease({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              tag_name: liteTag,
+              target_commitish: 'lite',
+              name: liteName,
+              body: release.body || '',
+              draft: false,
+              prerelease: release.prerelease
+            });
+
+            core.info(`Created Lite Release: ${result.data.html_url}`);
