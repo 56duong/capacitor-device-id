@@ -1,5 +1,13 @@
 export interface DeviceIdPlugin {
     /**
+     * App stopped (e.g. Home button, or another screen opened over the app)
+     */
+    addListener(eventName: 'appClose', listenerFunc: () => void): Promise<any>;
+    /**
+     * App started or came back to the foreground
+     */
+    addListener(eventName: 'appStart', listenerFunc: () => void): Promise<any>;
+    /**
      * Get device ID and information
      * @returns Promise with device information
      * @example
@@ -147,7 +155,9 @@ export interface DeviceIdPlugin {
      * @example
      * await DeviceId.hideSecondScreen();
      */
-    hideSecondScreen(): Promise<void>;
+    hideSecondScreen(options?: {
+        overlay?: boolean;
+    }): Promise<void>;
     /**
      * Updates Screen 2.
      *
@@ -234,6 +244,7 @@ export interface ShowSecondScreenOptions {
      * @default "/assets/secondary/secondary.html"
      */
     path?: string;
+    overlay?: boolean;
 }
 export interface ShowSecondScreenResult {
     displayId: number;

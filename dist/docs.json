@@ -6,6 +6,48 @@
     "tags": [],
     "methods": [
       {
+        "name": "addListener",
+        "signature": "(eventName: 'appClose', listenerFunc: () => void) => Promise<any>",
+        "parameters": [
+          {
+            "name": "eventName",
+            "docs": "",
+            "type": "'appClose'"
+          },
+          {
+            "name": "listenerFunc",
+            "docs": "",
+            "type": "() => void"
+          }
+        ],
+        "returns": "Promise<any>",
+        "tags": [],
+        "docs": "App stopped (e.g. Home button, or another screen opened over the app)",
+        "complexTypes": [],
+        "slug": "addlistenerappclose-"
+      },
+      {
+        "name": "addListener",
+        "signature": "(eventName: 'appStart', listenerFunc: () => void) => Promise<any>",
+        "parameters": [
+          {
+            "name": "eventName",
+            "docs": "",
+            "type": "'appStart'"
+          },
+          {
+            "name": "listenerFunc",
+            "docs": "",
+            "type": "() => void"
+          }
+        ],
+        "returns": "Promise<any>",
+        "tags": [],
+        "docs": "App started or came back to the foreground",
+        "complexTypes": [],
+        "slug": "addlistenerappstart-"
+      },
+      {
         "name": "getDeviceId",
         "signature": "() => Promise<DeviceIdResult>",
         "parameters": [],
@@ -288,8 +330,14 @@
       },
       {
         "name": "hideSecondScreen",
-        "signature": "() => Promise<void>",
-        "parameters": [],
+        "signature": "(options?: { overlay?: boolean | undefined; } | undefined) => Promise<void>",
+        "parameters": [
+          {
+            "name": "options",
+            "docs": "",
+            "type": "{ overlay?: boolean | undefined; } | undefined"
+          }
+        ],
         "returns": "Promise<void>",
         "tags": [
           {
@@ -687,6 +735,13 @@
           "docs": "Page to load on Screen 2, relative to the app root (same origin as Screen 1).\r\nMust start with \"/\". Query strings are allowed, \"//\", \"..\" and full URLs are rejected.",
           "complexTypes": [],
           "type": "string | undefined"
+        },
+        {
+          "name": "overlay",
+          "tags": [],
+          "docs": "",
+          "complexTypes": [],
+          "type": "boolean | undefined"
         }
       ]
     }
