@@ -51,6 +51,7 @@ import java.util.concurrent.TimeUnit;
 
 import android.app.Activity;
 import android.view.Display;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -60,6 +61,18 @@ import androidx.core.content.ContextCompat;
 
 @CapacitorPlugin(name = "DeviceId")
 public class DeviceIdPlugin extends Plugin {
+
+    @Override
+    protected void handleOnStop() {
+        super.handleOnStop();
+        notifyListeners("appClose", new JSObject());
+    }
+
+    @Override
+    protected void handleOnStart() {
+        super.handleOnStart();
+        notifyListeners("appStart", new JSObject());
+    }
 
     @PluginMethod
     public void getDeviceId(PluginCall call) {
@@ -214,6 +227,10 @@ public class DeviceIdPlugin extends Plugin {
         if (secondScreenPresentation != null) {
             secondScreenPresentation.dismiss();
             secondScreenPresentation = null;
+        }
+        if (coverPresentation != null) {
+            coverPresentation.dismiss();
+            coverPresentation = null;
         }
     }
 
@@ -601,6 +618,7 @@ public class DeviceIdPlugin extends Plugin {
 //      -> Closes the Presentation and destroys the Screen 2 WebView.
 
     private Presentation secondScreenPresentation;
+    private Presentation coverPresentation;
 
     @PluginMethod
     public void showSecondScreen(PluginCall call) {
@@ -649,6 +667,17 @@ public class DeviceIdPlugin extends Plugin {
 
                 Log.d("SecondScreen", "Using display: " + secondDisplay.getDisplayId());
 
+              if (Boolean.TRUE.equals(call.getBoolean("overlay", false))) {
+                if (coverPresentation != null) coverPresentation.dismiss();
+                coverPresentation = new SecondScreenPresentation(activity, secondDisplay, getBridge(), path);
+                coverPresentation.show(); // stacks on top of the current screen
+
+                JSObject result = new JSObject();
+                result.put("displayId", secondDisplay.getDisplayId());
+                call.resolve(result);
+                return;
+              }
+
                 // Reopening should not leak the previous Presentation/WebView.
                 if (secondScreenPresentation != null) {
                     secondScreenPresentation.dismiss();
@@ -676,17 +705,14 @@ public class DeviceIdPlugin extends Plugin {
 
         activity.runOnUiThread(() -> {
             try {
-                if (secondScreenPresentation != null) {
-                    secondScreenPresentation.dismiss();
-                    secondScreenPresentation = null;
+                if (coverPresentation != null) {
+                    coverPresentation.dismiss();
+                    coverPresentation = null;
                 }
-
-                DisplayManager dm = (DisplayManager) activity.getSystemService(Context.DISPLAY_SERVICE);
-                Display[] displays = dm.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION);
-                if (displays.length > 0) {
-                    // black page keeps the display owned by the app, so the OS doesn't mirror the main screen
-                    secondScreenPresentation = new com._56duong.capacitordeviceid.DeviceIdPlugin.IdlePresentation(activity, displays[0]);
-                    secondScreenPresentation.show();
+                // overlay: chỉ đóng lớp phủ, giữ nguyên màn hình bên dưới
+                if (!Boolean.TRUE.equals(call.getBoolean("overlay", false)) && secondScreenPresentation != null) {
+                    secondScreenPresentation.dismiss();
+                    secondScreenPresentation = null; // không mở gì thêm -> Android tự mirror
                 }
 
                 call.resolve();
@@ -818,15 +844,13 @@ public class DeviceIdPlugin extends Plugin {
 
         @Override
         public void dismiss() {
-            if (webView != null) {
-                webView.stopLoading();
-                webView.loadUrl("about:blank");
-                webView.setWebViewClient(null);
-                webView.destroy();
-                webView = null;
-            }
-
-            super.dismiss();
+          super.dismiss();
+          if (webView != null) {
+            ViewGroup parent = (ViewGroup) webView.getParent();
+            if (parent != null) parent.removeView(webView);
+            webView.destroy();
+            webView = null;
+          }
         }
 
         // Native -> Screen 2:

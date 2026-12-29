@@ -37,6 +37,8 @@ async function getDeviceInfo() {
 
 <docgen-index>
 
+* [`addListener('appClose', ...)`](#addlistenerappclose-)
+* [`addListener('appStart', ...)`](#addlistenerappstart-)
 * [`getDeviceId()`](#getdeviceid)
 * [`setKeyboardEnabled(...)`](#setkeyboardenabled)
 * [`showFloatingButton()`](#showfloatingbutton)
@@ -51,7 +53,7 @@ async function getDeviceInfo() {
 * [`getUsbDeviceInfo(...)`](#getusbdeviceinfo)
 * [`scanNetworkPrinters(...)`](#scannetworkprinters)
 * [`showSecondScreen(...)`](#showsecondscreen)
-* [`hideSecondScreen()`](#hidesecondscreen)
+* [`hideSecondScreen(...)`](#hidesecondscreen)
 * [`updateSecondScreen(...)`](#updatesecondscreen)
 * [Interfaces](#interfaces)
 
@@ -59,6 +61,42 @@ async function getDeviceInfo() {
 
 <docgen-api>
 <!--Update the source file JSDoc comments and rerun docgen to update the docs below-->
+
+### addListener('appClose', ...)
+
+```typescript
+addListener(eventName: 'appClose', listenerFunc: () => void) => Promise<any>
+```
+
+App stopped (e.g. Home button, or another screen opened over the app)
+
+| Param              | Type                       |
+| ------------------ | -------------------------- |
+| **`eventName`**    | <code>'appClose'</code>    |
+| **`listenerFunc`** | <code>() =&gt; void</code> |
+
+**Returns:** <code>Promise&lt;any&gt;</code>
+
+--------------------
+
+
+### addListener('appStart', ...)
+
+```typescript
+addListener(eventName: 'appStart', listenerFunc: () => void) => Promise<any>
+```
+
+App started or came back to the foreground
+
+| Param              | Type                       |
+| ------------------ | -------------------------- |
+| **`eventName`**    | <code>'appStart'</code>    |
+| **`listenerFunc`** | <code>() =&gt; void</code> |
+
+**Returns:** <code>Promise&lt;any&gt;</code>
+
+--------------------
+
 
 ### getDeviceId()
 
@@ -287,10 +325,10 @@ Rejects if the device has no secondary presentation display, or if `path` is inv
 --------------------
 
 
-### hideSecondScreen()
+### hideSecondScreen(...)
 
 ```typescript
-hideSecondScreen() => Promise<void>
+hideSecondScreen(options?: { overlay?: boolean | undefined; } | undefined) => Promise<void>
 ```
 
 Hides Screen 2 from the secondary Android display.
@@ -299,6 +337,10 @@ The native plugin closes Screen 2 and destroys its WebView.
 
 Flow:
   Screen 1 -&gt; Native Plugin -&gt; Screen 2 WebView -&gt; Closed
+
+| Param         | Type                                |
+| ------------- | ----------------------------------- |
+| **`options`** | <code>{ overlay?: boolean; }</code> |
 
 --------------------
 
@@ -435,8 +477,9 @@ as a bridge.
 
 #### ShowSecondScreenOptions
 
-| Prop       | Type                | Description                                                                                                                                                          | Default                                         |
-| ---------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| **`path`** | <code>string</code> | Page to load on Screen 2, relative to the app root (same origin as Screen 1). Must start with "/". Query strings are allowed, "//", ".." and full URLs are rejected. | <code>"/assets/secondary/secondary.html"</code> |
+| Prop          | Type                 | Description                                                                                                                                                          | Default                                         |
+| ------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| **`path`**    | <code>string</code>  | Page to load on Screen 2, relative to the app root (same origin as Screen 1). Must start with "/". Query strings are allowed, "//", ".." and full URLs are rejected. | <code>"/assets/secondary/secondary.html"</code> |
+| **`overlay`** | <code>boolean</code> |                                                                                                                                                                      |                                                 |
 
 </docgen-api>
